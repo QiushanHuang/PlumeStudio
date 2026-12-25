@@ -1,0 +1,496 @@
+{
+  "median": {
+    "v1.1": {
+      "hotspot": {
+        "cpu_ms": 1840.62,
+        "renders": 2460.0,
+        "cursors": 480.0,
+        "decodes": 0.0
+      },
+      "localInk": {
+        "cpu_ms": 2020.52,
+        "renders": 2460.0,
+        "cursors": 480.0,
+        "decodes": 0.0
+      },
+      "opacity": {
+        "cpu_ms": 2443.62,
+        "renders": 2460.0,
+        "cursors": 480.0,
+        "decodes": 0.0
+      },
+      "pngSize": {
+        "cpu_ms": 5841.77,
+        "renders": 2460.0,
+        "cursors": 480.0,
+        "decodes": 540.0
+      },
+      "idle1s": {
+        "cpu_ms": 1.46,
+        "renders": 0.0,
+        "cursors": 0.0
+      },
+      "memory": {
+        "rss_MiB": 139.03,
+        "footprint_MiB": 331.72
+      }
+    },
+    "v1.2": {
+      "hotspot": {
+        "cpu_ms": 259.68,
+        "renders": 0.0,
+        "cursors": 60.0,
+        "decodes": 0.0
+      },
+      "localInk": {
+        "cpu_ms": 805.45,
+        "renders": 300.0,
+        "cursors": 60.0,
+        "decodes": 0.0
+      },
+      "opacity": {
+        "cpu_ms": 1268.88,
+        "renders": 840.0,
+        "cursors": 420.0,
+        "decodes": 0.0
+      },
+      "pngSize": {
+        "cpu_ms": 1328.44,
+        "renders": 776.0,
+        "cursors": 419.0,
+        "decodes": 0.0
+      },
+      "idle1s": {
+        "cpu_ms": 1.66,
+        "renders": 0.0,
+        "cursors": 0.0
+      },
+      "memory": {
+        "rss_MiB": 144.28,
+        "footprint_MiB": 321.34
+      }
+    },
+    "v1.2-drag": {
+      "hotspot": {
+        "cpu_ms": 183.0,
+        "renders": 0.0,
+        "cursors": 1.0,
+        "decodes": 0.0
+      },
+      "localInk": {
+        "cpu_ms": 639.3,
+        "renders": 123.0,
+        "cursors": 1.0,
+        "decodes": 0.0
+      },
+      "opacity": {
+        "cpu_ms": 962.44,
+        "renders": 14.0,
+        "cursors": 7.0,
+        "decodes": 0.0
+      },
+      "pngSize": {
+        "cpu_ms": 792.65,
+        "renders": 51.0,
+        "cursors": 7.0,
+        "decodes": 0.0
+      },
+      "idle1s": {
+        "cpu_ms": 1.35,
+        "renders": 0.0,
+        "cursors": 0.0
+      },
+      "memory": {
+        "rss_MiB": 145.75,
+        "footprint_MiB": 356.06
+      }
+    }
+  },
+  "runs": {
+    "v1.1": [
+      {
+        "hotspot": {
+          "cpu_ms": 1828.8,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 0.0
+        },
+        "localInk": {
+          "cpu_ms": 2072.86,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 0.0
+        },
+        "opacity": {
+          "cpu_ms": 2443.62,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 0.0
+        },
+        "pngSize": {
+          "cpu_ms": 6135.45,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 540.0
+        },
+        "idle1s": {
+          "cpu_ms": 1.92,
+          "renders": 0.0,
+          "cursors": 0.0
+        },
+        "memory": {
+          "rss_MiB": 139.03,
+          "footprint_MiB": 331.72
+        }
+      },
+      {
+        "hotspot": {
+          "cpu_ms": 2094.14,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 0.0
+        },
+        "localInk": {
+          "cpu_ms": 2020.52,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 0.0
+        },
+        "opacity": {
+          "cpu_ms": 2230.92,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 0.0
+        },
+        "pngSize": {
+          "cpu_ms": 5300.42,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 540.0
+        },
+        "idle1s": {
+          "cpu_ms": 1.46,
+          "renders": 0.0,
+          "cursors": 0.0
+        },
+        "memory": {
+          "rss_MiB": 137.39,
+          "footprint_MiB": 330.0
+        }
+      },
+      {
+        "hotspot": {
+          "cpu_ms": 1840.62,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 0.0
+        },
+        "localInk": {
+          "cpu_ms": 1977.13,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 0.0
+        },
+        "opacity": {
+          "cpu_ms": 2447.79,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 0.0
+        },
+        "pngSize": {
+          "cpu_ms": 5841.77,
+          "renders": 2460.0,
+          "cursors": 480.0,
+          "decodes": 540.0
+        },
+        "idle1s": {
+          "cpu_ms": 1.46,
+          "renders": 0.0,
+          "cursors": 0.0
+        },
+        "memory": {
+          "rss_MiB": 139.95,
+          "footprint_MiB": 332.61
+        }
+      }
+    ],
+    "v1.2": [
+      {
+        "hotspot": {
+          "cpu_ms": 259.68,
+          "renders": 0.0,
+          "cursors": 60.0,
+          "decodes": 0.0
+        },
+        "localInk": {
+          "cpu_ms": 805.45,
+          "renders": 300.0,
+          "cursors": 60.0,
+          "decodes": 0.0
+        },
+        "opacity": {
+          "cpu_ms": 1240.56,
+          "renders": 840.0,
+          "cursors": 420.0,
+          "decodes": 0.0
+        },
+        "pngSize": {
+          "cpu_ms": 1328.44,
+          "renders": 776.0,
+          "cursors": 419.0,
+          "decodes": 0.0
+        },
+        "idle1s": {
+          "cpu_ms": 1.23,
+          "renders": 0.0,
+          "cursors": 0.0
+        },
+        "memory": {
+          "rss_MiB": 144.28,
+          "footprint_MiB": 321.34
+        }
+      },
+      {
+        "hotspot": {
+          "cpu_ms": 386.29,
+          "renders": 0.0,
+          "cursors": 60.0,
+          "decodes": 0.0
+        },
+        "localInk": {
+          "cpu_ms": 825.34,
+          "renders": 300.0,
+          "cursors": 60.0,
+          "decodes": 0.0
+        },
+        "opacity": {
+          "cpu_ms": 1398.83,
+          "renders": 840.0,
+          "cursors": 420.0,
+          "decodes": 0.0
+        },
+        "pngSize": {
+          "cpu_ms": 1387.95,
+          "renders": 776.0,
+          "cursors": 419.0,
+          "decodes": 0.0
+        },
+        "idle1s": {
+          "cpu_ms": 1.78,
+          "renders": 0.0,
+          "cursors": 0.0
+        },
+        "memory": {
+          "rss_MiB": 144.47,
+          "footprint_MiB": 321.13
+        }
+      },
+      {
+        "hotspot": {
+          "cpu_ms": 243.0,
+          "renders": 0.0,
+          "cursors": 60.0,
+          "decodes": 0.0
+        },
+        "localInk": {
+          "cpu_ms": 774.27,
+          "renders": 300.0,
+          "cursors": 60.0,
+          "decodes": 0.0
+        },
+        "opacity": {
+          "cpu_ms": 1268.88,
+          "renders": 840.0,
+          "cursors": 420.0,
+          "decodes": 0.0
+        },
+        "pngSize": {
+          "cpu_ms": 1311.67,
+          "renders": 776.0,
+          "cursors": 419.0,
+          "decodes": 0.0
+        },
+        "idle1s": {
+          "cpu_ms": 1.66,
+          "renders": 0.0,
+          "cursors": 0.0
+        },
+        "memory": {
+          "rss_MiB": 144.17,
+          "footprint_MiB": 321.5
+        }
+      }
+    ],
+    "v1.2-drag": [
+      {
+        "hotspot": {
+          "cpu_ms": 183.0,
+          "renders": 0.0,
+          "cursors": 1.0,
+          "decodes": 0.0
+        },
+        "localInk": {
+          "cpu_ms": 639.3,
+          "renders": 123.0,
+          "cursors": 1.0,
+          "decodes": 0.0
+        },
+        "opacity": {
+          "cpu_ms": 965.96,
+          "renders": 14.0,
+          "cursors": 7.0,
+          "decodes": 0.0
+        },
+        "pngSize": {
+          "cpu_ms": 792.65,
+          "renders": 51.0,
+          "cursors": 7.0,
+          "decodes": 0.0
+        },
+        "idle1s": {
+          "cpu_ms": 1.87,
+          "renders": 0.0,
+          "cursors": 0.0
+        },
+        "memory": {
+          "rss_MiB": 145.86,
+          "footprint_MiB": 356.06
+        }
+      },
+      {
+        "hotspot": {
+          "cpu_ms": 196.1,
+          "renders": 0.0,
+          "cursors": 1.0,
+          "decodes": 0.0
+        },
+        "localInk": {
+          "cpu_ms": 678.99,
+          "renders": 123.0,
+          "cursors": 1.0,
+          "decodes": 0.0
+        },
+        "opacity": {
+          "cpu_ms": 962.44,
+          "renders": 14.0,
+          "cursors": 7.0,
+          "decodes": 0.0
+        },
+        "pngSize": {
+          "cpu_ms": 887.09,
+          "renders": 51.0,
+          "cursors": 7.0,
+          "decodes": 0.0
+        },
+        "idle1s": {
+          "cpu_ms": 1.35,
+          "renders": 0.0,
+          "cursors": 0.0
+        },
+        "memory": {
+          "rss_MiB": 143.17,
+          "footprint_MiB": 346.52
+        }
+      },
+      {
+        "hotspot": {
+          "cpu_ms": 118.73,
+          "renders": 0.0,
+          "cursors": 1.0,
+          "decodes": 0.0
+        },
+        "localInk": {
+          "cpu_ms": 576.94,
+          "renders": 123.0,
+          "cursors": 1.0,
+          "decodes": 0.0
+        },
+        "opacity": {
+          "cpu_ms": 720.62,
+          "renders": 14.0,
+          "cursors": 7.0,
+          "decodes": 0.0
+        },
+        "pngSize": {
+          "cpu_ms": 536.65,
+          "renders": 51.0,
+          "cursors": 7.0,
+          "decodes": 0.0
+        },
+        "idle1s": {
+          "cpu_ms": 0.81,
+          "renders": 0.0,
+          "cursors": 0.0
+        },
+        "memory": {
+          "rss_MiB": 145.75,
+          "footprint_MiB": 358.8
+        }
+      }
+    ]
+  },
+  "final_check": {
+    "v1.2": {
+      "hotspot": {
+        "cpu_ms": 266.59,
+        "renders": 0.0,
+        "cursors": 60.0,
+        "decodes": 0.0
+      },
+      "localInk": {
+        "cpu_ms": 830.56,
+        "renders": 300.0,
+        "cursors": 60.0,
+        "decodes": 0.0
+      },
+      "opacity": {
+        "cpu_ms": 1322.09,
+        "renders": 840.0,
+        "cursors": 420.0,
+        "decodes": 0.0
+      },
+      "pngSize": {
+        "cpu_ms": 1255.14,
+        "renders": 776.0,
+        "cursors": 419.0,
+        "decodes": 0.0
+      },
+      "idle1s": {
+        "cpu_ms": 1.46,
+        "renders": 0.0,
+        "cursors": 0.0
+      }
+    },
+    "v1.2-drag": {
+      "hotspot": {
+        "cpu_ms": 243.79,
+        "renders": 0.0,
+        "cursors": 1.0,
+        "decodes": 0.0
+      },
+      "localInk": {
+        "cpu_ms": 719.88,
+        "renders": 123.0,
+        "cursors": 1.0,
+        "decodes": 0.0
+      },
+      "opacity": {
+        "cpu_ms": 1134.55,
+        "renders": 14.0,
+        "cursors": 7.0,
+        "decodes": 0.0
+      },
+      "pngSize": {
+        "cpu_ms": 933.21,
+        "renders": 51.0,
+        "cursors": 7.0,
+        "decodes": 0.0
+      },
+      "idle1s": {
+        "cpu_ms": 1.45,
+        "renders": 0.0,
+        "cursors": 0.0
+      }
+    }
+  }
+}
