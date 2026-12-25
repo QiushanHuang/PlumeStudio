@@ -56,8 +56,6 @@ Each stroke has its own undo step. Imported or painted images keep their colors 
 
 </details>
 
-<a id="install"></a>
-
 ## Install
 
 1. Download the [Apple Silicon ZIP](https://github.com/QiushanHuang/PlumeStudio/releases/download/v1.2/PlumeStudio-1.2-macos-arm64.zip). To verify it, put [SHA256SUMS.txt](https://github.com/QiushanHuang/PlumeStudio/releases/download/v1.2/SHA256SUMS.txt) alongside it and run `shasum -a 256 -c SHA256SUMS.txt` in that folder.
@@ -104,7 +102,7 @@ cd PlumeStudio
 open "dist/羽标.app"
 ```
 
-Run `./test.sh` in a graphical Mac session. The tests read available system cursors, render the editor offscreen and exercise writes and restoration against a simulated registry. Run `./Tools/package.sh` to build and verify a ZIP with its checksum.
+Run `./test.sh` in a graphical Mac session. The tests read available system cursors, render the editor offscreen and exercise writes and restoration against a simulated registry. `./Tools/package.sh` uses Python 3’s standard library to package the app with a UTF-8 filename, verifies the extracted signature and produces `SHA256SUMS.txt`. To refresh the README artwork, run `./Tools/showcase.sh` after the build and tests.
 
 [Implementation notes](docs/implementation.md) · [Performance measurements](docs/performance.md) · [MIT license](LICENSE)
 
@@ -118,7 +116,10 @@ Run `./test.sh` in a graphical Mac session. The tests read available system curs
 
 [下载 1.2](https://github.com/QiushanHuang/PlumeStudio/releases/download/v1.2/PlumeStudio-1.2-macos-arm64.zip) · [校验文件](https://github.com/QiushanHuang/PlumeStudio/releases/download/v1.2/SHA256SUMS.txt) · [详细手册](docs/guide.zh-CN.md) · [English](#english)
 
-![羽标深色工作区](docs/images/workspace-dark.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/workspace.png">
+  <img src="docs/images/workspace-dark.png" width="100%" alt="羽标工作区，左侧是场景列表，中央是预览和试用区，右侧是样式参数">
+</picture>
 
 ### 第一次使用
 
