@@ -2,7 +2,7 @@ import SwiftUI
 
 private enum Backdrop: Int, CaseIterable {
   case landscape, paper, night, split
-  var name: String { ["渐变", "浅色", "深色", "明暗对照"][rawValue] }
+  var name: String { [tr(.landscape), tr(.light), tr(.dark), tr(.split)][rawValue] }
   var symbol: String { ["mountain.2", "sun.max", "moon", "circle.lefthalf.filled"][rawValue] }
 }
 private struct BackgroundArt: View, Equatable {
@@ -91,29 +91,35 @@ struct Field: View {
     VStack(spacing: 14) {
       HStack(spacing: 8) {
         VStack(alignment: .leading, spacing: 3) {
-          Text(role.name).font(.system(size: 19, weight: .semibold)).lineLimit(1)
-            .minimumScaleFactor(0.8)
-          Text((isImage ? "图像" : "矢量") + "  ·  " + (follows ? "跟随整套" : "单独样式")).font(.caption)
+          Text(role.name).font(.system(size: 19, weight: .semibold)).lineLimit(2).fixedSize(
+            horizontal: false, vertical: true
+          )
+          .minimumScaleFactor(0.8)
+          Text(
+            (isImage ? tr(.image) : tr(.vector)) + "  ·  "
+              + (follows ? tr(.following) : tr(.individual))
+          ).font(.caption)
             .foregroundStyle(.secondary)
         }
         Spacer(minLength: 0)
-        Toggle(isOn: $hotspot) { Label("点击点", systemImage: "scope") }.toggleStyle(.button).help(
-          "在图上拖动或按坐标设置点击位置")
-        Button(action: draw) { Label("绘制", systemImage: "pencil.tip") }.help("编辑 32 × 32 像素图形")
+        Toggle(isOn: $hotspot) { Label(tr(.hotspot), systemImage: "scope") }.toggleStyle(.button)
+          .help(
+            tr(.hotspotHelp))
+        Button(action: draw) { Label(tr(.draw), systemImage: "pencil.tip") }.help(tr(.drawHelp))
         Menu {
-          Button("导入 PNG…") { doc.choose(true, role) }
-          Button("导出 PNG…") { doc.export(role) }
+          Button(tr(.importPNG)) { doc.choose(true, role) }
+          Button(tr(.exportPNG)) { doc.export(role) }
           if isImage {
             Divider()
-            Button("恢复矢量图形") { doc.resetImage(role) }
+            Button(tr(.resetArtwork)) { doc.resetImage(role) }
           }
           if theme.points[role.id] != nil {
-            Button("复位点击点") { doc.theme.points[role.id] = nil }
+            Button(tr(.resetPoint)) { doc.theme.points[role.id] = nil }
           }
         } label: {
           Image(systemName: "ellipsis.circle")
         }.menuIndicator(.hidden).fixedSize()
-          .accessibilityLabel("单项图像操作").help("导入、导出与复位")
+          .accessibilityLabel(tr(.imageMenu)).help(tr(.imageHelp))
       }
       GeometryReader { geo in
         let width = geo.size.width
@@ -147,11 +153,11 @@ struct Field: View {
               }
               Spacer(minLength: 3)
               if !hotspot {
-                Picker("比例", selection: $actual) {
-                  Text("适合").tag(false)
+                Picker(tr(.scale), selection: $actual) {
+                  Text(tr(.fit)).tag(false)
                   Text("1:1").tag(true)
                 }
-                .labelsHidden().pickerStyle(.segmented).frame(width: 104).help("按实际点尺寸查看")
+                .labelsHidden().pickerStyle(.segmented).frame(width: 104).help(tr(.scaleHelp))
               }
             }
           }.padding(13)
@@ -184,9 +190,9 @@ struct Field: View {
               .allowsHitTesting(false))
       }
       HStack {
-        Text("场景试用").font(.headline)
+        Text(tr(.trials)).font(.headline)
         Spacer()
-        Text("悬停试用，按住手掌抓取").foregroundStyle(.secondary).font(.caption)
+        Text(tr(.trialHelp)).foregroundStyle(.secondary).font(.caption)
       }.padding(.top, 4)
       LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3), spacing: 9)
       {
@@ -222,7 +228,7 @@ private struct Trial: View {
     Button(action: action) {
       HStack(spacing: 6) {
         Glyph(t: theme, r: role, size: 29, shadow: true).equatable()
-        Text(role.name).font(.callout.weight(.medium))
+        Text(role.name).font(.callout.weight(.medium)).lineLimit(1).minimumScaleFactor(0.82)
       }.frame(maxWidth: .infinity).frame(height: 58)
         .contentShape(Rectangle())
         .background(
@@ -239,7 +245,7 @@ private struct Trial: View {
           deferred: doc.display.dragging, choose: action)
       )
       .onHover { hover = $0 }
-      .accessibilityLabel("选中" + role.name).help("点按编辑" + role.name)
+      .accessibilityLabel(tr(.selectRole, role.name)).help(tr(.editRole, role.name))
   }
 }
 
@@ -262,7 +268,7 @@ private struct HitCoordinates: View {
     HStack(spacing: 9) {
       step("X")
       step("Y")
-      Button("复位") { doc.theme.points[role.id] = nil }.disabled(doc.node(role).point == nil)
+      Button(tr(.reset)) { doc.theme.points[role.id] = nil }.disabled(doc.node(role).point == nil)
     }.font(.callout).padding(.horizontal, 10).padding(.vertical, 5).background(
       .regularMaterial, in: RoundedRectangle(cornerRadius: 10))
   }
@@ -297,6 +303,6 @@ private struct PointEditor: View {
         }.onEnded { _ in doc.endGesture() }
       )
       .onDisappear { doc.endGesture() }
-      .help("点击或拖动红圈设置点击点")
+      .help(tr(.pointHelp))
   }
 }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="32" viewBox="0 0 108 32" role="img" aria-label="反馈问题">
+  <title>反馈问题</title>
+  <rect x=".5" y=".5" width="107" height="31" rx="8" fill="#293047" stroke="#ffffff" stroke-opacity=".22"/>
+  <g transform="translate(11 6)" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM6 8h8M6 11h5"/></g>
+  <text x="66.0" y="21" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="600" fill="#ffffff">反馈问题</text>
+</svg>

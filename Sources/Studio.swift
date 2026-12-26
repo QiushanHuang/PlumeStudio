@@ -37,6 +37,10 @@ struct Studio: View {
   @State private var pixel: Role?
   @State private var hotspot = false
   @FocusState private var searching: Bool
+  init(doc: Document, initialRole: Int = 0) {
+    self.doc = doc
+    _selected = State(initialValue: initialRole)
+  }
   var role: Role { Role.find(selected) }
   var body: some View {
     VStack(spacing: 0) {
@@ -45,20 +49,22 @@ struct Studio: View {
       if doc.conflict {
         HStack(spacing: 10) {
           Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-          Text("系统指针颜色可能覆盖主题").fontWeight(.medium)
-          Text("在「无障碍 → 显示 → 指针」重设颜色后再应用。").foregroundStyle(.secondary)
+          Text(tr(.conflictTitle)).fontWeight(.medium)
+          Text(tr(.conflictHelp)).foregroundStyle(.secondary).fixedSize(
+            horizontal: false, vertical: true)
           Spacer(minLength: 0)
-          Button("重新检查") { doc.refresh(force: true) }
-          Button("打开显示设置") { doc.showPointerSettings() }
-            .help("重设颜色会还原系统的填充色和轮廓色")
-        }.font(.callout).padding(.horizontal, 18).frame(minHeight: 40).background(
-          Color.orange.opacity(0.09))
+          Button(tr(.checkAgain)) { doc.refresh(force: true) }
+          Button(tr(.displaySettings)) { doc.showPointerSettings() }
+            .help(tr(.resetColors))
+        }.font(.callout).padding(.horizontal, 18).padding(.vertical, 7).frame(minHeight: 40)
+          .background(
+            Color.orange.opacity(0.09))
       }
       if let error = doc.draftError {
         HStack {
           Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.red).font(.callout)
           Spacer()
-          Button("另存主题…") { doc.export(nil) }
+          Button(tr(.saveTheme)) { doc.export(nil) }
         }.padding(10)
       }
       HStack(spacing: 0) {
@@ -73,6 +79,7 @@ struct Studio: View {
     .frame(minWidth: 925, minHeight: 620)
     .background(Color(nsColor: .windowBackgroundColor))
     .tint(.plume)
+    .environment(\.locale, Locale(identifier: LanguageCenter.shared.current.rawValue))
     .disabled(doc.activity != nil)
     .overlay {
       if let busy = doc.activity {
@@ -80,7 +87,7 @@ struct Studio: View {
           Color.black.opacity(0.05).ignoresSafeArea()
           HStack {
             ProgressView().controlSize(.small)
-            Text(busy.rawValue)
+            Text(busy.label)
           }
           .padding(.vertical, 16).padding(.horizontal, 22).background(
             .regularMaterial, in: RoundedRectangle(cornerRadius: 15))
@@ -90,29 +97,30 @@ struct Studio: View {
     .sheet(item: $pixel) { r in PixelEditor(doc, r) }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification))
     { _ in doc.refresh() }
-    .alert("应用到当前登录会话？", isPresented: $confirm) {
-      Button("取消", role: .cancel) {}
-      Button(doc.active ? "应用主题" : "备份并应用") { doc.system(true) }
+    .alert(tr(.applyTitle), isPresented: $confirm) {
+      Button(tr(.cancel), role: .cancel) {}
+      Button(doc.active ? tr(.applyTheme) : tr(.backupApply)) { doc.system(true) }
     } message: {
       Text(
-        (doc.active ? "保留首次备份，覆盖当前的系统光标。" : "羽标会先备份当前系统光标。")
-          + "使用 macOS 私有接口，部分应用可能不变。退出后主题可能继续生效，可用「恢复原光标」撤销。请先停用其他光标工具。")
+        (doc.active ? tr(.keepOriginal) : tr(.saveOriginal))
+          + "\n\n" + tr(.applyRisk))
     }
-    .alert("恢复首次应用前的光标？", isPresented: $restore) {
-      Button("取消", role: .cancel) {}
-      Button("恢复原光标") { doc.system(false) }
+    .alert(tr(.restoreTitle), isPresented: $restore) {
+      Button(tr(.cancel), role: .cancel) {}
+      Button(tr(.restoreAction)) { doc.system(false) }
     } message: {
-      Text("将覆盖当前系统光标，包括其他工具后来做的更改。编辑草稿会保留。")
+      Text(tr(.restoreDetail))
     }
-    .alert("打开主题会替换当前草稿", isPresented: $importing) {
-      Button("取消", role: .cancel) {}
-      Button("另存当前主题…") { doc.export(nil) }
-      Button("选择文件…") { doc.choose(false, role) }
+    .alert(tr(.replaceDraft), isPresented: $importing) {
+      Button(tr(.cancel), role: .cancel) {}
+      Button(tr(.saveCurrent)) { doc.export(nil) }
+      Button(tr(.chooseFile)) { doc.choose(false, role) }
     }
     .alert(
-      "羽标", isPresented: Binding(get: { doc.message != nil }, set: { if !$0 { doc.message = nil } })
+      tr(.appName),
+      isPresented: Binding(get: { doc.message != nil }, set: { if !$0 { doc.message = nil } })
     ) {
-      Button("知道了") { doc.message = nil }
+      Button(tr(.ok)) { doc.message = nil }
     } message: {
       Text(doc.message ?? "")
     }
@@ -128,20 +136,21 @@ struct Studio: View {
   private var toolbar: some View {
     HStack(spacing: 12) {
       Brand()
+      InterfaceLanguageMenu()
       Menu {
-        Button("打开主题…") { importing = true }.keyboardShortcut("o")
-        Button("另存主题…") { doc.export(nil) }.keyboardShortcut("s")
+        Button(tr(.openTheme)) { importing = true }.keyboardShortcut("o")
+        Button(tr(.saveTheme)) { doc.export(nil) }.keyboardShortcut("s")
         Divider()
-        Button("导入当前光标 PNG…") { doc.choose(true, role) }
-        Button("导出当前光标 PNG…") { doc.export(role) }.keyboardShortcut("e")
+        Button(tr(.importSelected)) { doc.choose(true, role) }
+        Button(tr(.exportSelected)) { doc.export(role) }.keyboardShortcut("e")
       } label: {
-        Text("主题")
+        Text(tr(.theme))
       }.fixedSize()
       Divider().frame(height: 19).padding(.horizontal, 2)
       HStack(spacing: 5) {
-        IconButton("撤销编辑", "arrow.uturn.backward") { doc.step(false) }
+        IconButton(tr(.undoEdit), "arrow.uturn.backward") { doc.step(false) }
           .keyboardShortcut("z").disabled(!doc.display.canUndo)
-        IconButton("重做编辑", "arrow.uturn.forward") { doc.step(true) }
+        IconButton(tr(.redoEdit), "arrow.uturn.forward") { doc.step(true) }
           .keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!doc.display.canRedo)
       }.foregroundStyle(.primary)
       Spacer()
@@ -153,17 +162,18 @@ struct Studio: View {
           Image(systemName: doc.conflict ? "exclamationmark.triangle" : "info.circle")
           Text(doc.systemLabel)
         }.font(.callout).foregroundStyle(doc.conflict ? Color.orange : Color.secondary)
-      }.buttonStyle(.plain).help("查看系统光标状态").popover(isPresented: $status, arrowEdge: .bottom) {
+      }.buttonStyle(.plain).help(tr(.viewStatus)).popover(isPresented: $status, arrowEdge: .bottom)
+      {
         RegistrationInfo(doc: doc)
       }
       if doc.active {
-        Button("恢复原光标") { restore = true }.controlSize(.regular)
+        Button(tr(.restoreAction)) { restore = true }.controlSize(.regular)
       }
       Button {
         doc.quickCheck()
         if !doc.conflict { confirm = true }
       } label: {
-        Label("应用到系统…", systemImage: "arrow.up.right.circle.fill")
+        Label(tr(.applySystem), systemImage: "arrow.up.right.circle.fill")
           .font(.body.weight(.medium))
       }.controlSize(.large).buttonStyle(.borderedProminent).tint(
         Color(nsColor: NSColor(rgb: 0x5D50D8))
@@ -179,7 +189,7 @@ struct Studio: View {
       HStack(spacing: 6) {
         HStack(spacing: 5) {
           Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-          TextField("搜索光标", text: $query).textFieldStyle(.plain).focused($searching)
+          TextField(tr(.search), text: $query).textFieldStyle(.plain).focused($searching)
             .onSubmit { if let first = ids.first { select(first) } }
             .onExitCommand {
               query = ""
@@ -190,7 +200,7 @@ struct Studio: View {
               query = ""
             } label: {
               Image(systemName: "xmark.circle.fill")
-            }.buttonStyle(.plain).accessibilityLabel("清除搜索")
+            }.buttonStyle(.plain).accessibilityLabel(tr(.clearSearch))
           }
         }.padding(.horizontal, 9).frame(height: 30)
           .background(.quaternary.opacity(0.55), in: RoundedRectangle(cornerRadius: 9))
@@ -200,15 +210,18 @@ struct Studio: View {
               ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle"
           )
           .font(.system(size: 15)).frame(width: 20)
-        }.toggleStyle(.button).buttonStyle(.borderless).help("仅显示单独编辑过的光标").accessibilityLabel(
-          "仅看已修改")
+        }.toggleStyle(.button).buttonStyle(.borderless).help(tr(.editedHelp)).accessibilityLabel(
+          tr(.editedOnly))
       }.padding(.horizontal, 13).padding(.top, 15)
         .background(Button("") { searching = true }.keyboardShortcut("f").hidden())
       if customOnly || !query.isEmpty {
         HStack {
-          Text(customOnly ? "单独编辑 · \(ids.count)" : "\(ids.count) 个结果").foregroundStyle(.secondary)
+          Text(
+            customOnly
+              ? tr(.edits, ids.count) : (ids.count == 1 ? tr(.oneResult) : tr(.results, ids.count))
+          ).foregroundStyle(.secondary)
           Spacer()
-          Button("显示全部") {
+          Button(tr(.showAll)) {
             query = ""
             customOnly = false
           }.buttonStyle(.link)
@@ -217,7 +230,7 @@ struct Studio: View {
       if ids.isEmpty {
         VStack(spacing: 8) {
           Image(systemName: customOnly ? "slider.horizontal.3" : "magnifyingglass").font(.title2)
-          Text(customOnly && query.isEmpty ? "还没有单独编辑的光标" : "没有匹配的光标").font(.callout)
+          Text(customOnly && query.isEmpty ? tr(.noEdits) : tr(.noMatches)).font(.callout)
         }.foregroundStyle(.secondary).padding(.top, 32)
         Spacer()
       } else {
@@ -236,7 +249,8 @@ struct Studio: View {
                   } label: {
                     HStack(spacing: 9) {
                       LibraryGlyph(role: r, node: doc.node(r))
-                      Text(r.name).fontWeight(r.id == selected ? .semibold : .regular)
+                      Text(r.name).lineLimit(1).minimumScaleFactor(0.82).fontWeight(
+                        r.id == selected ? .semibold : .regular)
                       Spacer(minLength: 0)
                       if edits.contains(r.id) {
                         Image(
@@ -244,7 +258,7 @@ struct Studio: View {
                             ? "photo"
                             : doc.node(r).local ? "slider.horizontal.3" : "scope"
                         )
-                        .font(.caption).help("有单独编辑")
+                        .font(.caption).help(tr(.hasEdits))
                       }
                     }.frame(height: 34).padding(.horizontal, 9).contentShape(Rectangle())
                       .foregroundStyle(r.id == selected ? Color.plume : .primary)
@@ -289,7 +303,7 @@ private struct Brand: View {
         Circle().fill(Color(nsColor: NSColor(rgb: 0x8DFFDF))).frame(width: 5, height: 5).offset(
           x: 6, y: -6)
       }.frame(width: 28, height: 28)
-      Text("羽标").font(.system(size: 17, weight: .bold))
+      Text(tr(.appName)).font(.system(size: 17, weight: .bold)).fixedSize()
     }
   }
 }
@@ -302,29 +316,34 @@ private struct RegistrationInfo: View {
       if doc.conflict {
         Text(PointerSettings.guidance)
       } else if doc.applied == nil && doc.audit == .unknown {
-        Text(doc.active ? "检测到首次应用的恢复备份。当前草稿与系统光标可能不同。" : "编辑和悬停试用只在羽标中生效。应用后可在这里查看登记结果。")
+        Text(doc.active ? tr(.hasBackup) : tr(.previewDetail))
       } else {
         if doc.applied == nil {
-          Text("本次核对当前草稿，未更改系统。")
+          Text(tr(.draftOnly))
         } else if doc.display.differs {
-          Text("当前草稿有变更。下方核对的是上次应用的主题。")
+          Text(tr(.previousTheme))
         }
         switch doc.audit {
         case .checked(let changed):
           let names = Engine.targets.filter { changed.contains($0.0) }.map { $0.1.name }
-          Text("登记一致  \(Engine.targets.count-changed.count) / \(Engine.targets.count)")
+          Text(tr(.matches, Engine.targets.count - changed.count, Engine.targets.count))
             .monospacedDigit()
           if !names.isEmpty {
-            Text(Set(names).sorted().joined(separator: "、")).foregroundStyle(.secondary)
+            Text(
+              Set(names).sorted().joined(
+                separator: LanguageCenter.shared.current == .chinese ? "、" : ", ")
+            ).foregroundStyle(.secondary)
           }
-          Text("自绘光标或受保护界面可能仍用原样式。").foregroundStyle(.secondary)
-        case .unavailable: Text("系统读取未完成，请稍后检查。")
-        case .unknown: Text("尚未检查系统登记。")
+          Text(tr(.customPointers)).foregroundStyle(.secondary)
+        case .unavailable: Text(tr(.readIncomplete))
+        case .unknown: Text(tr(.unchecked))
         }
       }
       if doc.active || doc.conflict {
-        Button(doc.applied == nil && !doc.conflict ? "核对当前草稿" : "重新检查") { doc.refresh(force: true) }
-          .disabled(doc.checking)
+        Button(doc.applied == nil && !doc.conflict ? tr(.checkDraft) : tr(.checkAgain)) {
+          doc.refresh(force: true)
+        }
+        .disabled(doc.checking)
       }
     }.font(.callout).frame(width: 260, alignment: .leading).fixedSize(
       horizontal: false, vertical: true
@@ -337,5 +356,20 @@ private struct LibraryGlyph: View {
   let node: RoleDisplay
   var body: some View {
     Glyph(t: node.image(role, thumbnail: true), r: role, size: 25, shadow: true).equatable()
+  }
+}
+
+private struct InterfaceLanguageMenu: View {
+  private let center = LanguageCenter.shared
+  var body: some View {
+    Menu {
+      Picker(tr(.language), selection: Binding(get: { center.choice }, set: { center.choose($0) }))
+      {
+        ForEach(LanguageChoice.allCases, id: \.self) { choice in Text(choice.title).tag(choice) }
+      }.pickerStyle(.inline).labelsHidden()
+    } label: {
+      Image(systemName: "globe").frame(width: 22, height: 22)
+    }.menuIndicator(.hidden).fixedSize().accessibilityLabel(tr(.language))
+      .accessibilityValue(center.choice.title).help(tr(.languageHelp))
   }
 }

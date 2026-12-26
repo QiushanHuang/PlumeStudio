@@ -13,6 +13,12 @@ PlumeStudio builds a cursor from a shared palette, an optional role override, op
 
 The two screenshot roles have paired identifiers. Hidden cursors are excluded. Applying a theme first checks visibility at the configured size and opacity, then verifies the backup before writing. Each registration is checked at 1×, 2×, 5× and 10×. A write or readback error triggers a restore attempt. If that fails, keep the backup for recovery.
 
+## Language resources in 1.3
+
+The interface uses [typed keys](../Sources/Phrase.swift) and matching [English](../Resources/en.lproj/Localizable.strings) and [Simplified Chinese](../Resources/zh-Hans.lproj/Localizable.strings) string tables. Stable numeric roles keep JSON themes and system registrations independent of display names. The app observes the selected language and rebuilds its native menus without replacing the document. Background diagnostics read the same language through a synchronized snapshot.
+
+Run `./test.sh` to check both sets of labels, field placeholders, role search, layout, errors and history preservation. After building and testing, use `./Tools/showcase.sh` to regenerate both languages’ screenshots and preset previews. Run `python3 Tools/badges.py` to regenerate README badges.
+
 ## 开源调研 · 2026-12-25
 
 通过 GitHub 的许可、依赖锁定文件、提交和问题记录核查。以最近三个月内仍有功能开发且未归档为筛选依据。项目使用 SwiftUI、AppKit 和 Core Graphics 独立实现，不捆绑第三方代码或光标素材。系统符号名及编号属于互操作信息，并以本机读取结果核对。上游的兼容性声明仅代表各自环境。

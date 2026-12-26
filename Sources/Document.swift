@@ -7,11 +7,16 @@ let backupURL = dataRoot.appendingPathComponent("Before.plist")
 let draftURL = dataRoot.appendingPathComponent("Draft.json")
 
 // The window owns all edits. Only the serial file queue writes draft snapshots.
-enum Activity: String {
-  case open = "正在读取主题"
-  case export = "正在导出"
-  case apply = "正在应用光标"
-  case restore = "正在恢复光标"
+enum Activity {
+  case open, export, apply, restore
+  var label: String {
+    switch self {
+    case .open: return tr(.reading)
+    case .export: return tr(.exporting)
+    case .apply: return tr(.applying)
+    case .restore: return tr(.restoring)
+    }
+  }
 }
 
 // Each row observes just the values it renders. A point drag must not rebuild
@@ -161,7 +166,12 @@ final class Document: ObservableObject {
 
   @Published var message: String?
   @Published var activity: Activity?
-  @Published var draftError: String?
+  @Published private var draftProblem: Error?
+  var draftError: String? {
+    guard let problem = draftProblem else { return nil }
+    return (allowSave ? tr(.autosaveFailed) : tr(.draftProtected)) + " " + readableError(problem)
+  }
+  func reportDraftFailure(_ error: Error) { draftProblem = error }
   @Published var active: Bool
   @Published var applied: Theme? { didSet { updateDifference() } }
   private func updateDifference() {
@@ -176,19 +186,23 @@ final class Document: ObservableObject {
     case checked([String])
     var summary: String {
       switch self {
-      case .unknown: return "有恢复备份"
-      case .unavailable: return "无法核验"
-      case .checked(let changed): return changed.isEmpty ? "已登记" : "\(changed.count) 项变化"
+      case .unknown: return tr(.backupAvailable)
+      case .unavailable: return tr(.cannotVerify)
+      case .checked(let changed):
+        return changed.isEmpty
+          ? tr(.registered) : (changed.count == 1 ? tr(.oneChange) : tr(.changes, changed.count))
       }
     }
   }
   var systemLabel: String {
-    if conflict { return "颜色冲突" }
-    if checking { return "正在检查" }
-    if display.differs { return "修改未应用" }
-    if !active { return "仅预览" }
+    if conflict { return tr(.colorConflict) }
+    if checking { return tr(.checking) }
+    if display.differs { return tr(.unapplied) }
+    if !active { return tr(.previewOnly) }
     if applied == nil, case .checked(let changed) = audit {
-      return changed.isEmpty ? "草稿与登记一致" : "\(changed.count) 项不同"
+      return changed.isEmpty
+        ? tr(.draftMatches)
+        : (changed.count == 1 ? tr(.oneDifference) : tr(.differences, changed.count))
     }
     return audit.summary
   }
@@ -233,7 +247,7 @@ final class Document: ObservableObject {
           self.loading = false
         case .failure(let error):
           self.allowSave = false
-          self.draftError = "原草稿无法读取，自动保存已暂停。请另存主题。" + error.localizedDescription
+          self.draftProblem = error
           self.message = self.draftError
         }
       }
@@ -252,7 +266,7 @@ final class Document: ObservableObject {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.withoutEscapingSlashes]
     let data = try encoder.encode(snapshot)
-    guard data.count <= Theme.maximumBytes else { throw Failure("主题文件过大，请缩小导入图片。") }
+    guard data.count <= Theme.maximumBytes else { throw Failure(tr(.tooLarge)) }
     try data.write(to: url, options: .atomic)
   }
   func enqueueSave() {
@@ -269,8 +283,8 @@ final class Document: ObservableObject {
         case .success:
           self.lastSaved = version
           self.dirty = false
-          if self.draftError != nil { self.draftError = nil }
-        case .failure(let error): self.draftError = "自动保存失败。" + error.localizedDescription
+          if self.draftProblem != nil { self.draftProblem = nil }
+        case .failure(let error): self.draftProblem = error
         }
       }
     }
@@ -284,7 +298,7 @@ final class Document: ObservableObject {
     try files.sync { try Self.write(snapshot, to: draft) }
     lastSaved = revision
     dirty = false
-    if draftError != nil { draftError = nil }
+    if draftProblem != nil { draftProblem = nil }
   }
 
   private var auditTicket = 0
@@ -354,7 +368,7 @@ final class Document: ObservableObject {
     let factory = makeStore
     service.async { [weak self] in
       let result = Result { () throws -> Void in
-        guard let store = factory() else { throw Failure("当前系统无法访问光标服务，仍可编辑与导出。") }
+        guard let store = factory() else { throw Failure(tr(.noService)) }
         let engine = Engine(store: store, backup: path)
         if applying { try engine.apply(snapshot) } else { try engine.restore() }
       }
@@ -382,7 +396,7 @@ final class Document: ObservableObject {
             self.applied = nil
             self.audit = .unknown
           }
-          self.message = error.localizedDescription
+          self.message = readableError(error)
         }
       }
     }
@@ -390,6 +404,8 @@ final class Document: ObservableObject {
   func choose(_ png: Bool, _ role: Role) {
     guard activity == nil else { return }
     let panel = NSOpenPanel()
+    panel.title = png ? tr(.importPNG) : tr(.openTheme)
+    panel.prompt = png ? tr(.importAction) : tr(.openAction)
     panel.allowedContentTypes = png ? [.png] : [.json]
     guard panel.runModal() == .OK, let url = panel.url else { return }
     load(url, role: png ? role : nil)
@@ -402,7 +418,7 @@ final class Document: ObservableObject {
       let result = Result { () throws -> Theme in
         guard let role else { return try Theme.load(url) }
         let stamp = Stamp(png: try Theme.limited(url, 2_000_000))
-        guard stamp.bitmap != nil else { throw Failure("请选择不超过 2 MB、长宽不超过 2048 像素的 PNG") }
+        guard stamp.bitmap != nil else { throw Failure(tr(.pngRequirements)) }
         var edit = snapshot
         edit.stamps[role.id] = stamp
         edit.points[role.id] = nil
@@ -414,7 +430,7 @@ final class Document: ObservableObject {
         do {
           self.endGesture()
           self.theme = try result.get()
-        } catch { self.message = "导入失败。" + error.localizedDescription }
+        } catch { self.message = tr(.importFailed) + " " + readableError(error) }
       }
     }
   }
@@ -423,8 +439,11 @@ final class Document: ObservableObject {
   func export(_ role: Role?) {
     guard activity == nil else { return }
     let panel = NSSavePanel()
+    panel.title = role == nil ? tr(.saveTheme) : tr(.exportPNG)
+    panel.prompt = role == nil ? tr(.saveAction) : tr(.exportAction)
+    panel.nameFieldLabel = tr(.saveAs)
     panel.allowedContentTypes = role == nil ? [.json] : [.png]
-    panel.nameFieldStringValue = role.map { $0.name + ".png" } ?? "羽标主题.json"
+    panel.nameFieldStringValue = role.map { $0.name + ".png" } ?? tr(.themeFile)
     guard panel.runModal() == .OK, let url = panel.url else { return }
     export(role, to: url)
   }
@@ -435,7 +454,7 @@ final class Document: ObservableObject {
       url.standardizedFileURL != backup.standardizedFileURL
         && url.standardizedFileURL != draft.standardizedFileURL
     else {
-      message = "请选择其他位置，保留应用的恢复备份和草稿。"
+      message = tr(.protectedFile)
       return
     }
     activity = .export
@@ -444,7 +463,7 @@ final class Document: ObservableObject {
       let result = Result { () throws -> Void in
         if let role {
           guard let data = snapshot.render(role, snapshot.side(role) * 4).pngData else {
-            throw Failure("生成 PNG 失败")
+            throw Failure(tr(.encodePNG))
           }
           try data.write(to: url, options: .atomic)
         } else {
@@ -454,7 +473,7 @@ final class Document: ObservableObject {
       DispatchQueue.main.async {
         self?.activity = nil
         switch result {
-        case .failure(let error): self?.message = error.localizedDescription
+        case .failure(let error): self?.message = tr(.exportFailed) + " " + readableError(error)
         case .success:
           if role == nil { self?.exportedRevision = version }
         }

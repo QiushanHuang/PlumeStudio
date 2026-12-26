@@ -1,12 +1,20 @@
 # 羽标使用手册
 
-[项目首页](../README.md#zh-cn) · [下载 1.2](https://github.com/QiushanHuang/PlumeStudio/releases/tag/v1.2)
+[![English](badges/english.svg)](guide.en.md) [![项目首页](badges/zh-hans.svg)](../README.md#zh-cn) [![下载 Mac 版](badges/download-zh.svg)](https://github.com/QiushanHuang/PlumeStudio/releases/download/v1.3/PlumeStudio-1.3-macos-arm64.zip)
+
+## 切换语言
+
+点击顶部应用名称旁的地球按钮，或打开应用菜单中的「语言」，选择「跟随系统」「简体中文」或「English」。如果当前是英文，菜单名称为 Language，跟随系统对应 System Default。
+
+「跟随系统」按系统偏好顺序选用第一种支持的语言。各种中文偏好均显示简体中文，找不到支持的语言时使用英文。手动选择只保存在本机，不写入主题文件。访达、系统文件面板及 macOS 自带控件可能仍按系统语言显示。应用在访达里可显示为羽标或 PlumeStudio，磁盘上的应用包仍叫 `羽标.app`。
+
+两种界面都能按中文或英文名称搜索，例如「链接手形」或 Link。切换时，当前光标、未应用的样式和撤销记录都会保留。
 
 ## 工作区
 
 [主窗口](images/workspace.png) · [深色模式](images/workspace-dark.png) · [像素编辑器](images/pixel-editor.png) · [性能验证](performance.md)
 
-- **找光标**　左侧输入场景、名称或常用英文关键词，回车选中第一项。搜索框旁的筛选按钮只看单独修改过样式、图片或点击点的光标。侧栏缩略图保持清晰，实际不透明度请看中央预览。
+- **找光标**　左侧输入场景、中英文名称或常用关键词，回车选中第一项。搜索框旁的筛选按钮只看单独修改过样式、图片或点击点的光标。侧栏缩略图保持清晰，实际不透明度请看中央预览。
 - **试效果**　中央可切换渐变、浅色、深色、明暗对照背景。「适合」放大图形以便看细节，「1:1」按真实点尺寸显示。下方六个场景可以悬停试用或点击选中。
 - **调样式**　右侧提供整套和单项两种范围。可点色块或直接输入六位十六进制色值。滑动时主图和实际尺寸样张跟随变化，松手后其他试用光标一起更新。每次完整拖动可一步撤销。
 - **改单项**　图形旁的「绘制」打开像素编辑器。「…」菜单可导入、导出 PNG 或恢复矢量图形。单项图片保留自己的配色。「跟随整套」只取消独立的外观设置，保留图片和点击点。
@@ -22,7 +30,7 @@
 1. 查看顶部是否有指针颜色冲突提示。系统自定指针颜色可能覆盖已登记的主题，检测到冲突时会暂停应用，仍可恢复。
 2. 如果接受还原系统指针颜色，可先记录原配色，再打开「系统设置 → 无障碍（辅助功能）→ 显示 → 指针 → 重设颜色」。这会还原系统的填充色和轮廓色，不会删除羽标草稿。参见 [Apple 显示设置说明](https://support.apple.com/zh-cn/guide/mac-help/unac089/mac) 和 [Curstyle 已知限制](https://github.com/Narcissus-tazetta/Curstyle#limitations-and-troubleshooting)。
 3. 回到羽标，必要时点「重新检查」。重新应用后，在访达空白处、文本编辑的正文和浏览器链接分别检查箭头、文本和手形。若不易辨认，先用醒目的高不透明度预设测试。
-4. 「已登记」只说明图像回读成功。应用后约 1.5 秒会复检本次运行中已应用的登记项。重新激活时也会检查，5 秒内的重复检查会合并。安装到「应用程序」后可在终端运行只读命令 `"/Applications/羽标.app/Contents/MacOS/Plume" --diagnose`。草稿与上次应用的样式可能不同，因此两者不匹配不能单独证明系统重置。
+4. 「已登记」只说明图像回读成功。应用后约 1.5 秒会复检本次运行中已应用的登记项。重新激活时也会检查，5 秒内的重复检查会合并。安装到「应用程序」后可在终端运行只读命令 `"/Applications/羽标.app/Contents/MacOS/Plume" --language zh-Hans --diagnose`。参数 `--language` 只影响本次运行，支持 `zh-Hans`、`en` 和 `system`。草稿与上次应用的样式可能不同，因此两者不匹配不能单独证明系统重置。
 
 ## 常用操作
 
@@ -42,5 +50,5 @@
 如果窗口无法打开，且已将应用放入「应用程序」，可在终端执行下列命令。它会实际恢复首次备份中的系统光标，并覆盖其后对这些光标的更改。
 
 ```sh
-"/Applications/羽标.app/Contents/MacOS/Plume" --restore
+"/Applications/羽标.app/Contents/MacOS/Plume" --language zh-Hans --restore
 ```

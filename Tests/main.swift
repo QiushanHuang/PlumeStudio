@@ -8,6 +8,60 @@ func rejects(_ f: () throws -> Void) {
     fatalError("expected rejection")
   } catch { print("Expected:", error.localizedDescription) }
 }
+let languageCenter = LanguageCenter.shared
+let storedPreference = UserDefaults.standard.string(forKey: LanguageCenter.key)
+check(LanguageChoice.system.resolved(["en-US", "zh-Hans"]) == .english)
+check(LanguageChoice.system.resolved(["zh-HK", "en-US"]) == .chinese)
+check(LanguageChoice.system.resolved(["zh_CN"]) == .chinese)
+check(LanguageChoice.system.resolved(["fr", "zh-Hans-CN"]) == .chinese)
+check(LanguageChoice.system.resolved(["fr", "it"]) == .english)
+check(LanguageChoice.chinese.resolved(["en"]) == .chinese)
+check(LanguageChoice.english.resolved(["zh"]) == .english)
+func placeholders(_ s: String) -> [String] {
+  let regex = try! NSRegularExpression(pattern: "\\{[0-9]+\\}")
+  return regex.matches(in: s, range: NSRange(s.startIndex..., in: s)).map {
+    (s as NSString).substring(with: $0.range)
+  }.sorted()
+}
+for language in AppLanguage.allCases {
+  let words = LocalText.tables[language]!
+  check(
+    Set(words.keys) == Set(Phrase.allCases.map(\.rawValue)),
+    "Missing localization keys for " + language.rawValue)
+  for (key, word) in words {
+    check(!word.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, key)
+    check(placeholders(word) == placeholders(LocalText.tables[.english]![key]!), key)
+    if language == .english {
+      check(word.range(of: "[一-龥]", options: .regularExpression) == nil, key)
+    }
+  }
+}
+print("Checked", Phrase.allCases.count, "labels per language")
+let ids = Role.all.map(\.id)
+let originalKeys = Role.all.map(\.key)
+for choice in [LanguageChoice.english, .chinese, .english] {
+  languageCenter.choose(choice, persist: false)
+  let english = choice == .english
+  check(tr(.appName) == (english ? "PlumeStudio" : "羽标"))
+  check(Role.find(0).name == (english ? "Arrow" : "标准箭头"))
+  check(Role.all.map(\.id) == ids && Role.all.map(\.key) == originalKeys)
+  check(Set(Role.all.map(\.name)).count == 42)
+  for role in Role.all {
+    for l in AppLanguage.allCases {
+      let query = LocalText.string(role.title, in: l)
+      check(
+        Role.filtered(query, onlyEdited: false, edits: []).flatMap { $0.1 }.contains(role), query)
+    }
+  }
+  check(tr(.matches, 3, 44).contains("3 / 44"))
+  check(Activity.restore.label == (english ? "Restoring cursors…" : "正在恢复光标"))
+  check(Document.Audit.checked(["a"]).summary == (english ? "1 change" : "1 项变化"))
+  check(Document.Audit.checked(["a", "b"]).summary == (english ? "2 changes" : "2 项变化"))
+  check(readableError(CocoaError(.fileReadNoPermission)) == tr(.accessDenied))
+  check(readableError(Failure(tr(.incomplete))) == tr(.incomplete))
+  check(PointerSettings.guidance == tr(.guidance))
+}
+languageCenter.choose(.chinese, persist: false)
 let dir = URL(fileURLWithPath: "build").appendingPathComponent(UUID().uuidString)
 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 let fixture = dir.appendingPathComponent("sample.json")
@@ -143,6 +197,7 @@ let host = NSHostingView(rootView: Studio(doc: document))
 let window = NSWindow(
   contentRect: NSRect(x: 0, y: 0, width: 1050, height: 720), styleMask: [.titled],
   backing: .buffered, defer: false)
+window.appearance = NSAppearance(named: .aqua)
 window.contentView = host
 window.displayIfNeeded()
 RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))
@@ -161,7 +216,10 @@ print("Hover regions", regions.map { $0.bounds.size })
 check(regions.count == 7 && regions.allSatisfy { $0.bounds.width > 90 && $0.bounds.height > 50 })
 check(regions.filter { $0.pressed != nil }.count == 1)
 check(Set(regions.map { $0.normal.image.tiffRepresentation! }).count == 6)
-func captureUI(_ name: String, _ appearance: NSAppearance.Name, _ w: CGFloat, _ h: CGFloat) throws {
+func captureUI(
+  _ name: String, _ appearance: NSAppearance.Name, _ w: CGFloat, _ h: CGFloat,
+  host: NSHostingView<Studio> = host
+) throws {
   window.appearance = NSAppearance(named: appearance)
   window.setContentSize(NSSize(width: w, height: h))
   RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
@@ -182,6 +240,27 @@ document.theme.base.opacity = 0.21
 try captureUI("LowAlpha", .aqua, 1120, 750)
 document.theme = theme
 try captureUI("Dark", .darkAqua, 1120, 750)
+let beforeSwitch = document.theme
+let undoCount = document.undoStack.count
+let redoCount = document.redoStack.count
+languageCenter.choose(.english, persist: false)
+try captureUI("UI-en", .aqua, 1050, 720)
+try captureUI("Dark-en", .darkAqua, 1120, 750)
+document.active = true
+document.conflict = true
+try captureUI("Compact-en", .aqua, 925, 620)
+let longHost = NSHostingView(rootView: Studio(doc: document, initialRole: 35))
+window.contentView = longHost
+try captureUI("LongName-en", .aqua, 925, 620, host: longHost)
+window.contentView = host
+document.active = false
+document.conflict = false
+check(
+  document.theme == beforeSwitch && document.undoStack.count == undoCount
+    && document.redoStack.count == redoCount)
+check(zones(host).count == 7)
+languageCenter.choose(.chinese, persist: false)
+try captureUI("Returned-zh", .aqua, 1050, 720)
 window.appearance = NSAppearance(named: .aqua)
 let editor = NSHostingView(rootView: PixelEditor(document, Role.all[0]))
 window.contentView = editor
@@ -192,6 +271,14 @@ let shot = editor.bitmapImageRepForCachingDisplay(in: editor.bounds)!
 editor.cacheDisplay(in: editor.bounds, to: shot)
 try shot.representation(using: .png, properties: [:])!.write(
   to: URL(fileURLWithPath: "build/Draw.png"))
+languageCenter.choose(.english, persist: false)
+RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.18))
+editor.layoutSubtreeIfNeeded()
+let englishShot = editor.bitmapImageRepForCachingDisplay(in: editor.bounds)!
+editor.cacheDisplay(in: editor.bounds, to: englishShot)
+try englishShot.representation(using: .png, properties: [:])!.write(
+  to: URL(fileURLWithPath: "build/Draw-en.png"))
+languageCenter.choose(.chinese, persist: false)
 var tiny = theme
 var dot = grid
 dot.data = Data(count: 4096)
@@ -407,3 +494,19 @@ control.system(false)
 waitUntil("restore") { control.activity == nil }
 check(!control.active && control.applied == nil && control.audit == .unknown)
 print("All checks passed • search, editor, geometry, cache, history, draft, async recovery")
+
+let savedData = try JSONEncoder().encode(back)
+languageCenter.choose(.english, persist: false)
+let migrated = try JSONDecoder().decode(Theme.self, from: savedData)
+check(migrated == back)
+check(safe.draftError?.contains("Autosave is paused") == true)
+let englishFail = Document(
+  draft: fixture, backup: backup, makeStore: { nil }, customColors: { false })
+englishFail.allowSave = false
+englishFail.system(true)
+waitUntil("localized background error") { englishFail.activity == nil }
+check(englishFail.message == tr(.noService))
+languageCenter.choose(.chinese, persist: false)
+check(safe.draftError?.contains("自动保存已暂停") == true)
+check(storedPreference == UserDefaults.standard.string(forKey: LanguageCenter.key))
+print("Both languages verified without changing the saved preference")

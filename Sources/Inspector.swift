@@ -32,10 +32,10 @@ struct Inspector: View {
   }
   private var sliders: some View {
     VStack(spacing: 14) {
-      header("尺寸与透明度")
-      amount("大小", \.size, 20...64, 1, "pt")
-      amount("不透明度", \.opacity, 0.2...1, 0.01, "%")
-      if !isRaster { amount("描边宽度", \.weight, 0.5...3, 0.1, "") }
+      header(tr(.sizes))
+      amount(tr(.size), \.size, 20...64, 1, "pt")
+      amount(tr(.opacity), \.opacity, 0.2...1, 0.01, "%")
+      if !isRaster { amount(tr(.weight), \.weight, 0.5...3, 0.1, "") }
     }
   }
   private func amount(
@@ -87,9 +87,9 @@ struct Inspector: View {
     return current
   }
   private var presets: some View {
-    let names = ["鸢尾", "石墨", "珊瑚", "薄荷", "初雪"]
+    let names = [tr(.iris), tr(.graphite), tr(.coral), tr(.mint), tr(.snow)]
     return VStack(spacing: 11) {
-      header("风格预设")
+      header(tr(.presets))
       HStack(spacing: 7) {
         ForEach(0..<5, id: \.self) { i in
           let p = preset(i)
@@ -109,55 +109,62 @@ struct Inspector: View {
                   RoundedRectangle(cornerRadius: 10).strokeBorder(
                     current ? Color.plume : .primary.opacity(0.08), lineWidth: current ? 2 : 1))
               Text(names[i]).font(.system(size: 12, weight: current ? .semibold : .regular))
+                .lineLimit(1).minimumScaleFactor(0.82)
                 .foregroundStyle(current ? Color.plume : .secondary)
             }.contentShape(Rectangle())
-          }.buttonStyle(.plain).help("载入" + names[i] + "的外观参数，保留点缀开关").accessibilityAddTraits(
+          }.buttonStyle(.plain).help(tr(.loadPreset, names[i])).accessibilityAddTraits(
             current ? .isSelected : [])
         }
       }
       if !single || role.hasArrow {
-        Picker("箭头", selection: binding(\.shape)) {
-          Text("经典").tag(0)
-          Text("纸翼").tag(1)
-          Text("燕尾").tag(2)
-        }.pickerStyle(.segmented).padding(.top, 4)
+        HStack(spacing: 8) {
+          Text(tr(.arrowShape)).fixedSize()
+          Spacer(minLength: 0)
+          Picker(tr(.arrowShape), selection: binding(\.shape)) {
+            Text(tr(.classic)).tag(0)
+            Text(tr(.wing)).tag(1)
+            Text(tr(.tail)).tag(2)
+          }.labelsHidden().pickerStyle(.segmented).id(LanguageCenter.shared.current)
+        }.padding(.top, 4)
       }
     }
   }
   private var colors: some View {
     VStack(spacing: 11) {
-      header("颜色")
-      PaintRow(name: "填色", value: binding(\.ink))
-      PaintRow(name: "描边", value: binding(\.edge))
-      PaintRow(name: "点缀", value: binding(\.accent), enabled: binding(\.accentEnabled))
+      header(tr(.colors))
+      PaintRow(name: tr(.fill), value: binding(\.ink))
+      PaintRow(name: tr(.outline), value: binding(\.edge))
+      PaintRow(name: tr(.accent), value: binding(\.accent), enabled: binding(\.accentEnabled))
     }
   }
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Picker("编辑范围", selection: $single) {
-        Text("整套样式").tag(false)
-        Text("仅此光标").tag(true)
-      }.labelsHidden().pickerStyle(.segmented).controlSize(.large).padding(.horizontal, 17).padding(
-        .top, 18
-      ).padding(.bottom, 12)
+      Picker(tr(.scope), selection: $single) {
+        Text(tr(.all)).tag(false)
+        Text(tr(.single)).tag(true)
+      }.labelsHidden().pickerStyle(.segmented).controlSize(.large).id(LanguageCenter.shared.current)
+        .frame(maxWidth: .infinity).padding(.horizontal, 17).padding(
+          .top, 18
+        ).padding(.bottom, 12)
       ScrollView {
         VStack(alignment: .leading, spacing: 17) {
           if fixed {
             HStack {
-              Label(single ? "已单独设置" : "当前光标不随整套变化", systemImage: "link.badge.plus").font(.caption)
+              Label(single ? tr(.ownStyle) : tr(.independent), systemImage: "link.badge.plus").font(
+                .caption)
               Spacer(minLength: 0)
-              Button("跟随整套") {
+              Button(tr(.followAction)) {
                 doc.follow(role)
                 single = false
-              }.buttonStyle(.link).font(.callout)
+              }.buttonStyle(.link).font(.callout).fixedSize()
             }
           }
           if custom {
             HStack {
-              Text("图片保留原色，仅调整尺寸与透明度。").font(.caption).foregroundStyle(.secondary).fixedSize(
+              Text(tr(.stampNotice)).font(.caption).foregroundStyle(.secondary).fixedSize(
                 horizontal: false, vertical: true)
               Spacer()
-              Button("恢复矢量") { doc.resetImage(role) }.help("移除单项图片和自定点击点，可撤销")
+              Button(tr(.restoreVector)) { doc.resetImage(role) }.help(tr(.resetHelp))
             }
           }
           if !isRaster {
@@ -199,24 +206,26 @@ private struct PaintRow: View {
   var body: some View {
     HStack(spacing: 9) {
       if let enabled {
-        Toggle("点缀", isOn: enabled).toggleStyle(.checkbox).help("关闭装饰，保留必要的操作符号")
+        Toggle(tr(.accent), isOn: enabled).toggleStyle(.checkbox).help(tr(.accentHelp))
       } else {
         Text(name)
       }
       Spacer()
       if active {
-        TextField(name + "色值", text: Binding(get: { editing ? text : code }, set: { text = $0 }))
-          .textFieldStyle(.plain).multilineTextAlignment(.trailing).focused($editing)
-          .font(.system(size: 12, design: .monospaced)).foregroundStyle(.secondary)
-          .frame(width: 74, height: 24).padding(.horizontal, 6)
-          .background(.quaternary.opacity(0.43), in: RoundedRectangle(cornerRadius: 6))
-          .onChange(of: editing) { _, focus in if focus { text = code } else { commit() } }
-          .onSubmit { editing = false }
-          .onExitCommand {
-            text = code
-            editing = false
-          }
-          .help("输入六位十六进制颜色值")
+        TextField(
+          tr(.hexField, name), text: Binding(get: { editing ? text : code }, set: { text = $0 })
+        )
+        .textFieldStyle(.plain).multilineTextAlignment(.trailing).focused($editing)
+        .font(.system(size: 12, design: .monospaced)).foregroundStyle(.secondary)
+        .frame(width: 74, height: 24).padding(.horizontal, 6)
+        .background(.quaternary.opacity(0.43), in: RoundedRectangle(cornerRadius: 6))
+        .onChange(of: editing) { _, focus in if focus { text = code } else { commit() } }
+        .onSubmit { editing = false }
+        .onExitCommand {
+          text = code
+          editing = false
+        }
+        .help(tr(.hexHelp))
         ColorPicker(
           name,
           selection: Binding(
@@ -224,7 +233,7 @@ private struct PaintRow: View {
           supportsOpacity: false
         ).labelsHidden()
       } else {
-        Text("已关闭").foregroundStyle(.secondary).font(.callout)
+        Text(tr(.off)).foregroundStyle(.secondary).font(.callout)
       }
     }.frame(height: 26)
   }
@@ -243,7 +252,7 @@ private struct ActualSize: View {
       }
     }.clipShape(RoundedRectangle(cornerRadius: 10))
       .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line))
-      .help("实际大小 · 浅色与深色背景")
-      .accessibilityElement().accessibilityLabel("实际大小，浅色与深色背景")
+      .help(tr(.sampleHelp))
+      .accessibilityElement().accessibilityLabel(tr(.sampleHelp))
   }
 }

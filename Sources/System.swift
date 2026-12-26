@@ -74,8 +74,7 @@ extension Registry {
 }
 
 enum PointerSettings {
-  static let guidance =
-    "系统自定指针颜色可能覆盖羽标。请前往「系统设置 → 无障碍（辅助功能）→ 显示 → 指针」，点「重设颜色」，再返回羽标应用。重设会还原系统指针的填充和轮廓颜色。"
+  static var guidance: String { tr(.guidance) }
   static var customized: Bool {
     let value = CFPreferencesCopyAppValue(
       "cursorIsCustomized" as CFString, "com.apple.universalaccess" as CFString)
@@ -153,7 +152,7 @@ struct Record: Codable {
     count = s.count
     delay = s.delay
     files = try s.images.map {
-      guard let png = $0.pngData else { throw Failure("无法保存光标图像") }
+      guard let png = $0.pngData else { throw Failure(tr(.saveImageFailed)) }
       return png
     }
   }
@@ -161,7 +160,7 @@ struct Record: Codable {
     guard Engine.keys.contains(key), (1...120).contains(count), (1...512).contains(size.width),
       (1...512).contains(size.height),
       point.x.isFinite, point.y.isFinite, delay.isFinite, (1...16).contains(files.count)
-    else { throw Failure("备份内容异常") }
+    else { throw Failure(tr(.badBackup)) }
     let images = try files.map { data -> CGImage in
       guard let src = CGImageSourceCreateWithData(data as CFData, nil),
         let properties = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [String: Any],
@@ -169,7 +168,7 @@ struct Record: Codable {
         let h = properties[kCGImagePropertyPixelHeight as String] as? Int,
         (1...5120).contains(w), (1...65536).contains(h), w * h <= 16_000_000,
         let img = CGImageSourceCreateImageAtIndex(src, 0, nil)
-      else { throw Failure("无法读取备份图像") }
+      else { throw Failure(tr(.readImageFailed)) }
       return img
     }
     return Snapshot(size: size, point: point, count: count, delay: delay, images: images)
@@ -189,8 +188,8 @@ enum RegistrationFailure: LocalizedError {
   case recoveryRequired(String, String)
   var errorDescription: String? {
     switch self {
-    case .rolledBack(let reason): return reason + "。已恢复到首次应用前。"
-    case .recoveryRequired(let reason, let detail): return reason + "。自动恢复未完成。" + detail
+    case .rolledBack(let reason): return tr(.rolledBack, reason)
+    case .recoveryRequired(let reason, let detail): return tr(.rollbackFailed, reason, detail)
     }
   }
 }
@@ -208,16 +207,16 @@ struct Engine {
     let records = try PropertyListDecoder().decode(
       [Record].self, from: Theme.limited(backup, 128_000_000))
     guard Set(records.map(\.key)) == Self.keys, records.count == Self.keys.count else {
-      throw Failure("恢复文件不完整")
+      throw Failure(tr(.incomplete))
     }
     return try records.map { ($0.key, try $0.decode()) }
   }
   func prepare() throws -> Data {
     var records = [Record]()
     for (key, role) in Self.targets {
-      guard let s = store.get(key) else { throw Failure("无法备份「\(role.name)」，已停止") }
+      guard let s = store.get(key) else { throw Failure(tr(.backupFailed, role.name)) }
       let record = try Record(key, s)
-      guard s.matches(try record.decode()) else { throw Failure("「\(role.name)」备份校验失败") }
+      guard s.matches(try record.decode()) else { throw Failure(tr(.backupInvalid, role.name)) }
       records.append(record)
     }
     return try PropertyListEncoder().encode(records)
@@ -231,7 +230,7 @@ struct Engine {
     }
     for (key, s) in items where !s.matches(store.get(key)) { failed.append(key) }
     guard failed.isEmpty else {
-      throw Failure("部分光标未恢复，已保留备份。请重试恢复。\n" + Set(failed).sorted().joined(separator: "、"))
+      throw Failure(tr(.restoreFailed) + "\n" + Set(failed).sorted().joined(separator: ", "))
     }
     try FileManager.default.removeItem(at: backup)
   }
@@ -276,7 +275,7 @@ struct Engine {
       }
       let s = theme.cursor(role, [1, 2, 5, 10])
       guard s.images[0].sufficientlyVisible else {
-        throw Failure("「\(role.name)」可见区域过小或过于透明，请检查图像")
+        throw Failure(tr(.invisible, role.name))
       }
       pending.append((key, s))
       lastID = role.id
@@ -294,16 +293,37 @@ struct Engine {
     _ = try originals()
     guard !store.colorsCustomized else { throw Failure(PointerSettings.guidance) }
     do {
-      for (name, s) in pending where !store.put(name, s) { throw Failure("系统拒绝写入 " + name) }
+      for (name, s) in pending where !store.put(name, s) { throw Failure(tr(.writeDenied, name)) }
       for (name, s) in pending where !s.matches(store.get(name)) {
-        throw Failure("系统回读不一致 " + name)
+        throw Failure(tr(.readMismatch, name))
       }
     } catch {
-      let message = error.localizedDescription
+      let message = readableError(error)
       do { try restore() } catch {
-        throw RegistrationFailure.recoveryRequired(message, error.localizedDescription)
+        throw RegistrationFailure.recoveryRequired(message, readableError(error))
       }
       throw RegistrationFailure.rolledBack(message)
     }
   }
+}
+
+// System-provided error descriptions can be in a different language. Render
+// common failures ourselves and retain a diagnostic code for unknown ones.
+func readableError(_ error: Error) -> String {
+  if let custom = error as? Failure { return custom.localizedDescription }
+  if let registration = error as? RegistrationFailure { return registration.localizedDescription }
+  if error is DecodingError { return tr(.invalidDocument) }
+  if let cocoa = error as? CocoaError {
+    switch cocoa.code {
+    case .fileReadNoPermission, .fileWriteNoPermission, .fileWriteVolumeReadOnly:
+      return tr(.accessDenied)
+    case .fileNoSuchFile, .fileReadNoSuchFile: return tr(.fileMissing)
+    case .fileReadCorruptFile, .fileReadInapplicableStringEncoding: return tr(.invalidDocument)
+    case .fileWriteOutOfSpace: return tr(.outOfSpace)
+    case .fileWriteFileExists: return tr(.fileExists)
+    default: break
+    }
+  }
+  let other = error as NSError
+  return tr(.fileError, other.domain, other.code)
 }

@@ -8,12 +8,17 @@ struct Role: Identifiable, Hashable {
   static func filtered(_ query: String, onlyEdited: Bool, edits: Set<Int>) -> [(String, [Role])] {
     let keyword = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     return groups.compactMap { name, roles in
-      let groupMatch = keyword.isEmpty || name.contains(keyword)
+      func matches(_ key: Phrase) -> Bool {
+        AppLanguage.allCases.contains {
+          LocalText.string(key, in: $0).lowercased().contains(keyword)
+        }
+      }
+      let groupMatch = keyword.isEmpty || matches(name)
       let found = roles.filter { r in
         (!onlyEdited || edits.contains(r.id))
-          && (groupMatch || r.name.contains(keyword) || aliases[r.id]?.contains(keyword) == true)
+          && (groupMatch || matches(r.title) || aliases[r.id]?.contains(keyword) == true)
       }
-      return found.isEmpty ? nil : (name, found)
+      return found.isEmpty ? nil : (tr(name), found)
     }
   }
   private static let aliases = [
@@ -23,7 +28,8 @@ struct Role: Identifiable, Hashable {
     19: "resize 水平", 23: "resize 垂直", 42: "zoom 缩放", 43: "zoom 缩放", 44: "wait 忙碌",
   ]
   let id: Int
-  let name: String
+  let title: Phrase
+  var name: String { tr(title) }
   var key: String {
     if id == 0 || id == 1 || id == 44 {
       return "com.apple.coregraphics." + [0: "ArrowS", 1: "IBeamS", 44: "Wait"][id]!
@@ -38,42 +44,78 @@ struct Role: Identifiable, Hashable {
     default: return CGPoint(x: 16, y: 16)
     }
   }
-  static let groups: [(String, [Role])] = [
+  static let groups: [(Phrase, [Role])] = [
     (
-      "常用",
+      .common,
       [
-        Role(id: 0, name: "标准箭头"), Role(id: 13, name: "链接手形"), Role(id: 1, name: "文本输入"),
-        Role(id: 26, name: "竖排文本"), Role(id: 20, name: "十字准星"), Role(id: 41, name: "单元格"),
-        Role(id: 40, name: "帮助"),
+        Role(id: 0, title: .arrow),
+        Role(id: 13, title: .link),
+        Role(id: 1, title: .text),
+        Role(id: 26, title: .verticalText),
+        Role(id: 20, title: .crosshair),
+        Role(id: 41, title: .cell),
+        Role(id: 40, title: .help),
       ]
     ),
     (
-      "拖放",
+      .dragDrop,
       [
-        Role(id: 12, name: "可抓取"), Role(id: 11, name: "抓取中"), Role(id: 39, name: "移动"),
-        Role(id: 5, name: "复制"), Role(id: 2, name: "创建替身"), Role(id: 3, name: "禁止操作"),
-        Role(id: 24, name: "快捷菜单"), Role(id: 25, name: "移除"),
+        Role(id: 12, title: .openHand),
+        Role(id: 11, title: .closedHand),
+        Role(id: 39, title: .move),
+        Role(id: 5, title: .copy),
+        Role(id: 2, title: .alias),
+        Role(id: 3, title: .forbidden),
+        Role(id: 24, title: .context),
+        Role(id: 25, title: .remove),
       ]
     ),
     (
-      "工具",
+      .tools,
       [
-        Role(id: 42, name: "放大"), Role(id: 43, name: "缩小"), Role(id: 7, name: "截取区域"),
-        Role(id: 9, name: "截取窗口"), Role(id: 4, name: "后台忙碌"), Role(id: 44, name: "等待"),
+        Role(id: 42, title: .zoomIn),
+        Role(id: 43, title: .zoomOut),
+        Role(id: 7, title: .captureArea),
+        Role(id: 9, title: .captureWindow),
+        Role(id: 4, title: .busy),
+        Role(id: 44, title: .wait),
       ]
     ),
-    ("计数", [Role(id: 14, name: "递增计数"), Role(id: 15, name: "递减计数"), Role(id: 16, name: "往返计数")]),
     (
-      "行与列",
-      [19, 23, 17, 18, 21, 22].enumerated().map {
-        Role(id: $1, name: ["调整列宽", "调整行高", "向左调整", "向右调整", "向上调整", "向下调整"][$0])
-      }
+      .counting,
+      [
+        Role(id: 14, title: .countUp),
+        Role(id: 15, title: .countDown),
+        Role(id: 16, title: .countBoth),
+      ]
     ),
     (
-      "窗口边缘",
-      ["右", "左右", "右上", "右上与左下", "上", "上下", "左上", "左上与右下", "右下", "下", "左下", "左"].enumerated().map {
-        Role(id: 27 + $0, name: "拉伸 · " + $1)
-      }
+      .rows,
+      [
+        Role(id: 19, title: .column),
+        Role(id: 23, title: .row),
+        Role(id: 17, title: .columnLeft),
+        Role(id: 18, title: .columnRight),
+        Role(id: 21, title: .rowUp),
+        Role(id: 22, title: .rowDown),
+      ]
+    ),
+    (
+      .edges,
+      [
+        Role(id: 27, title: .east),
+        Role(id: 28, title: .horizontal),
+        Role(id: 29, title: .northEast),
+        Role(id: 30, title: .diagonalUp),
+        Role(id: 31, title: .north),
+        Role(id: 32, title: .vertical),
+        Role(id: 33, title: .northWest),
+        Role(id: 34, title: .diagonalDown),
+        Role(id: 35, title: .southEast),
+        Role(id: 36, title: .south),
+        Role(id: 37, title: .southWest),
+        Role(id: 38, title: .west),
+      ]
     ),
   ]
   static let all = groups.flatMap { $0.1 }
@@ -195,14 +237,14 @@ struct Theme: Codable, Equatable {
         keys.contains($0.key) && (0..<32).contains($0.value.x) && (0..<32).contains($0.value.y)
       }),
       t.stamps.allSatisfy({ keys.contains($0.key) && $0.value.bitmap != nil })
-    else { throw Failure("主题数据超出范围") }
+    else { throw Failure(tr(.themeOutOfRange)) }
     return t
   }
   static func limited(_ url: URL, _ max: Int) throws -> Data {
     let file = try FileHandle(forReadingFrom: url)
     defer { try? file.close() }
     guard let d = try file.read(upToCount: max + 1), d.count <= max else {
-      throw Failure("文件为空或过大")
+      throw Failure(tr(.emptyFile))
     }
     return d
   }

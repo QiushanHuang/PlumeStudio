@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="32" viewBox="0 0 108 32" role="img" aria-label="源码构建">
+  <title>源码构建</title>
+  <rect x=".5" y=".5" width="107" height="31" rx="8" fill="#48536B" stroke="#ffffff" stroke-opacity=".22"/>
+  <g transform="translate(11 6)" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5 1.5 10 6 15m8-10 4.5 5L14 15M12 3 8 17"/></g>
+  <text x="66.0" y="21" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="600" fill="#ffffff">源码构建</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="32" viewBox="0 0 108 32" role="img" aria-label="性能测试">
+  <title>性能测试</title>
+  <rect x=".5" y=".5" width="107" height="31" rx="8" fill="#09695F" stroke="#ffffff" stroke-opacity=".22"/>
+  <g transform="translate(11 6)" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15a8 8 0 1 1 14 0M10 12l4-5"/><circle cx="10" cy="12" r="1.5"/></g>
+  <text x="66.0" y="21" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="600" fill="#ffffff">性能测试</text>
+</svg>

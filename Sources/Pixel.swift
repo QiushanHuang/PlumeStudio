@@ -173,7 +173,7 @@ private struct DrawingPad: View {
           stroke(cell(event.location))
         }.onEnded { _ in finish() }
       )
-      .accessibilityElement().accessibilityLabel("32 × 32 像素画布")
+      .accessibilityElement().accessibilityLabel(tr(.canvasLabel))
   }
 }
 
@@ -218,30 +218,31 @@ struct PixelEditor: View {
     let ink = erase ? nil : NSColor(color).rgb
     VStack(alignment: .leading, spacing: 17) {
       HStack(spacing: 12) {
-        Text("绘制 · " + role.name).font(.title2.bold())
+        Text(tr(.drawTitle, role.name)).font(.title2.bold())
         Text("32 × 32").font(.callout.monospacedDigit()).foregroundStyle(.secondary)
         Spacer()
-        IconButton("撤销", "arrow.uturn.backward") { session.step(false) }.keyboardShortcut("z")
+        IconButton(tr(.undo), "arrow.uturn.backward") { session.step(false) }.keyboardShortcut("z")
           .disabled(!session.canUndo)
-        IconButton("重做", "arrow.uturn.forward") { session.step(true) }.keyboardShortcut(
+        IconButton(tr(.redo), "arrow.uturn.forward") { session.step(true) }.keyboardShortcut(
           "z", modifiers: [.command, .shift]
         ).disabled(!session.canRedo)
-        Button("清空画布") { session.clear() }.disabled(!visible)
+        Button(tr(.clearCanvas)) { session.clear() }.disabled(!visible)
       }
       HStack(spacing: 20) {
         DrawingPad(
           bitmap: bitmap, color: ink, brush: width,
           stroke: { session.paint($0, color: ink, width: width) }, finish: { session.finish() })
         VStack(alignment: .leading, spacing: 15) {
-          Picker("工具", selection: $erase) {
-            Label("画笔", systemImage: "pencil").tag(false)
-            Label("橡皮", systemImage: "eraser").tag(true)
+          Picker(tr(.paintTools), selection: $erase) {
+            Label(tr(.pen), systemImage: "pencil").tag(false)
+            Label(tr(.eraser), systemImage: "eraser").tag(true)
           }.labelsHidden().pickerStyle(.segmented)
-          Picker("笔宽", selection: $width) {
+          Picker(tr(.brushWidth), selection: $width) {
             ForEach(1...4, id: \.self) { Text("\($0)").tag($0) }
-          }.pickerStyle(.segmented).help("笔宽，单位为像素")
+          }.pickerStyle(.segmented).help(tr(.brushHelp))
           Divider()
-          ColorPicker("笔色", selection: $color, supportsOpacity: false).onChange(of: color) { _, _ in
+          ColorPicker(tr(.penColor), selection: $color, supportsOpacity: false).onChange(of: color)
+          { _, _ in
             erase = false
           }
           HStack {
@@ -257,12 +258,12 @@ struct PixelEditor: View {
                 )
                 .padding(3).overlay(
                   Circle().stroke(ink == rgb ? Color.plume : .clear, lineWidth: 1.5))
-              }.buttonStyle(.plain).accessibilityLabel(["填色", "描边", "点缀"][idx])
+              }.buttonStyle(.plain).accessibilityLabel([tr(.fill), tr(.outline), tr(.accent)][idx])
             }
           }
           Spacer()
           HStack {
-            Text("实际大小").font(.headline)
+            Text(tr(.actualSize)).font(.headline)
             Spacer()
             Text("\(n) pt").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
           }
@@ -273,29 +274,29 @@ struct PixelEditor: View {
             }
           }.clipShape(RoundedRectangle(cornerRadius: 10)).overlay(
             RoundedRectangle(cornerRadius: 10).stroke(Color.line))
-          Text("使用后图形将固定为像素图，保留原点击点。").font(.caption).foregroundStyle(.secondary).fixedSize(
+          Text(tr(.fixedArt)).font(.caption).foregroundStyle(.secondary).fixedSize(
             horizontal: false, vertical: true)
         }.frame(width: 174, height: 384)
       }
       HStack {
         if !visible {
-          Text("请先画出可见图形").foregroundStyle(.secondary)
+          Text(tr(.drawSomething)).foregroundStyle(.secondary)
         } else if !ready {
-          Label("可存为草稿，应用前需增加可见面积或不透明度。", systemImage: "exclamationmark.triangle").font(.callout)
+          Label(tr(.faintDraft), systemImage: "exclamationmark.triangle").font(.callout)
             .foregroundStyle(.orange)
         }
         Spacer()
-        Button("取消") { if changed { discard = true } else { dismiss() } }.keyboardShortcut(
+        Button(tr(.cancel)) { if changed { discard = true } else { dismiss() } }.keyboardShortcut(
           .cancelAction)
-        Button("使用图形") { save(bitmap) }.keyboardShortcut(.defaultAction).disabled(
+        Button(tr(.useArtwork)) { save(bitmap) }.keyboardShortcut(.defaultAction).disabled(
           !visible || !changed)
       }
     }.padding(23).background(Color(nsColor: .windowBackgroundColor)).tint(.plume)
       .interactiveDismissDisabled(changed)
-      .alert("放弃本次绘制？", isPresented: $discard) {
-        Button("继续绘制", role: .cancel) {}
-        Button("放弃", role: .destructive) { dismiss() }
+      .alert(tr(.discardTitle), isPresented: $discard) {
+        Button(tr(.keepDrawing), role: .cancel) {}
+        Button(tr(.discard), role: .destructive) { dismiss() }
       }
-      .alert("无法生成图像", isPresented: $error) { Button("好") {} }
+      .alert(tr(.cannotGenerate), isPresented: $error) { Button(tr(.ok)) {} }
   }
 }

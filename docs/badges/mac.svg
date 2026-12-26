@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="186" height="32" viewBox="0 0 186 32" role="img" aria-label="macOS 14+ · arm64">
+  <title>macOS 14+ · arm64</title>
+  <rect x=".5" y=".5" width="185" height="31" rx="8" fill="#293047" stroke="#ffffff" stroke-opacity=".22"/>
+  <g transform="translate(11 6)" fill="none" stroke="#ffffff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="16" height="11" rx="2"/><path d="M10 14v3m-4 0h8"/></g>
+  <text x="105.0" y="21" text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, sans-serif" font-size="13.5" font-weight="600" fill="#ffffff">macOS 14+ · arm64</text>
+</svg>
